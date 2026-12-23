@@ -25,7 +25,7 @@
 <section class="card" style="margin-top:16px"><div class="section-head"><h2>My reservation requests</h2><span class="tag">HISTORY</span></div><div id="myBookings" class="empty">No reservation requests yet.</div></section>
 <div class="footer">KINGDOM 1690 · BUFF CENTER · UNOFFICIAL COMMUNITY TOOL</div></main><div class="toast" id="toast"></div>
 <script>
-const $=id=>document.getElementById(id);let accounts=[{id:'16900001',ign:'My Main',type:'Main',owner:''}];let bookings=[];let selected='';const times=['08:00','10:00','12:00','14:00','16:00','18:00'];
+const $=id=>document.getElementById(id);let accounts=[{id:'16900001',ign:'My Main',type:'Main',owner:''}];let bookings=[];let selected='';const times=Array.from({length:48},(_,i)=>`${String(Math.floor(i/2)).padStart(2,'0')}:${i%2===0?'00':'30'}`);
 function toast(t){$('toast').textContent=t;$('toast').style.display='block';setTimeout(()=>$('toast').style.display='none',2300)}
 function renderAccounts(){ $('accounts').innerHTML=accounts.map((a,i)=>`<div class="account"><div><b>${esc(a.ign)} <span class="tag">${a.type}</span></b><small>ID ${esc(a.id)}${a.owner?' · Main: '+esc(a.owner):''}</small></div>${i?`<button class="btn danger" data-remove="${i}" style="padding:6px 9px">Remove</button>`:''}</div>`).join('');$('accountSelect').innerHTML=accounts.map((a,i)=>`<option value="${i}">${esc(a.ign)} (${a.type}) · ${esc(a.id)}</option>`).join('');$('accountCount').textContent=accounts.length;document.querySelectorAll('[data-remove]').forEach(b=>b.onclick=()=>{accounts.splice(+b.dataset.remove,1);renderAccounts()})}
 function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
