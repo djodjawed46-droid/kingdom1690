@@ -3,36 +3,150 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Kingdom 1690 · Buff Center</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
-:root{--bg:#0b101b;--panel:#141d2d;--panel2:#1a2639;--line:#2b3850;--gold:#d6b16d;--text:#f4f1e9;--muted:#9aa7ba;--green:#4ec79a;--red:#ef7777;--blue:#83aef8}*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 80% -10%,#24334b 0,transparent 34%),var(--bg);color:var(--text);font:15px/1.5 Inter,system-ui,Segoe UI,sans-serif}button,input,select{font:inherit}.shell{max-width:1120px;margin:auto;padding:22px}.top{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:8px 0 24px}.brand{display:flex;gap:12px;align-items:center}.crest{height:44px;width:44px;border-radius:14px;background:linear-gradient(145deg,#f1d69b,#b68a43);color:#111827;display:grid;place-items:center;font-size:24px}.brand strong{display:block;letter-spacing:.12em}.brand small{color:var(--muted);letter-spacing:.18em}.pill{border:1px solid #35624f;color:#8ce2bd;background:#153326;border-radius:30px;padding:5px 11px;font-size:12px}.hero{background:linear-gradient(120deg,#19263a,#101827 70%);border:1px solid var(--line);border-radius:22px;padding:28px;position:relative;overflow:hidden}.hero:after{content:'1690';position:absolute;right:20px;bottom:-38px;font-size:130px;font-weight:900;color:#ffffff08;pointer-events:none}.eyebrow{color:var(--gold);font-size:11px;letter-spacing:.2em;font-weight:700}.hero h1{font-size:clamp(27px,5vw,44px);line-height:1.08;margin:10px 0}.hero p{color:var(--muted);max-width:560px;margin:0}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:18px 0}.stat,.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:17px}.stat span{display:block;color:var(--muted);font-size:12px}.stat b{font-size:25px}.layout{display:grid;grid-template-columns:1.15fr .85fr;gap:16px}.card h2{font-size:17px;margin:0 0 14px}.section-head{display:flex;justify-content:space-between;align-items:center;gap:10px}.tag{font-size:11px;color:var(--gold);border:1px solid #6e5836;border-radius:20px;padding:3px 8px}.field{margin:12px 0}.field label{display:block;color:#c5cede;font-size:12px;margin-bottom:6px}.field input,.field select{width:100%;border:1px solid #34445e;background:#0e1624;color:var(--text);border-radius:10px;padding:11px 12px;outline:none}.field input:focus,.field select:focus{border-color:var(--gold)}.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}.btn{border:0;border-radius:10px;padding:11px 15px;font-weight:700;cursor:pointer}.primary{background:var(--gold);color:#151923}.secondary{background:#26354d;color:#e9eef7;border:1px solid #3a4b67}.danger{background:#48252c;color:#ffb7b7;border:1px solid #713b45}.btn:disabled{opacity:.45;cursor:not-allowed}.wide{width:100%}.muted{color:var(--muted);font-size:12px}.account{display:flex;align-items:center;justify-content:space-between;padding:11px;background:#101928;border:1px solid var(--line);border-radius:11px;margin:8px 0}.account b{display:block}.account small{color:var(--muted)}.slots{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}.slot{padding:10px 5px;border-radius:10px;border:1px solid #3b4a61;background:#101a29;color:var(--text);cursor:pointer}.slot small{display:block;color:var(--muted);font-size:10px}.slot.selected{border-color:var(--gold);background:#342b1d}.slot.taken{opacity:.35;cursor:not-allowed;text-decoration:line-through}.booking{padding:12px 0;border-bottom:1px solid var(--line)}.booking:last-child{border:0}.booking-top{display:flex;justify-content:space-between;gap:10px}.status{font-size:11px;border-radius:20px;padding:3px 8px}.pending{color:#f4d48e;background:#49391d}.confirmed{color:#8ce2bd;background:#153b2d}.rejected{color:#ffaaaa;background:#48252c}.tabs{display:flex;gap:8px;margin:18px 0;overflow:auto}.tab{background:transparent;color:var(--muted);border:1px solid var(--line);padding:9px 13px;border-radius:10px;white-space:nowrap;cursor:pointer}.tab.active{background:#26354d;color:var(--text);border-color:#526783}.hidden{display:none!important}.admin-note{border-left:3px solid var(--gold);padding:8px 11px;background:#1e2939;color:#c8d2e1;border-radius:0 8px 8px 0;font-size:12px;margin-top:12px}.footer{text-align:center;color:#68778d;font-size:11px;padding:24px}.toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#e8d4a7;color:#17202e;padding:10px 16px;border-radius:10px;box-shadow:0 8px 30px #0008;display:none;z-index:9}.empty{color:var(--muted);font-size:13px;padding:14px 0}@media(max-width:760px){.shell{padding:14px}.layout{grid-template-columns:1fr}.hero{padding:22px}.stats{gap:8px}.stat{padding:12px}.stat b{font-size:21px}.slots{grid-template-columns:repeat(2,1fr)}}
+:root{--bg:#0b101b;--panel:#141d2d;--panel2:#1a2639;--line:#2b3850;--gold:#d6b16d;--text:#f4f1e9;--muted:#9aa7ba;--green:#4ec79a;--red:#ef7777;--blue:#83aef8}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 80% -10%,#24334b 0,transparent 34%),var(--bg);color:var(--text);font:15px/1.5 Inter,system-ui,Segoe UI,sans-serif}
+button,input,select{font:inherit}.shell{max-width:1120px;margin:auto;padding:22px}.top{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:8px 0 24px}.brand{display:flex;gap:12px;align-items:center}.crest{height:44px;width:44px;border-radius:14px;background:linear-gradient(145deg,#f1d69b,#b68a43);color:#111827;display:grid;place-items:center;font-size:24px}.brand strong{display:block;letter-spacing:.12em}.brand small{color:var(--muted);letter-spacing:.18em}.pill{border:1px solid #35624f;color:#8ce2bd;background:#153326;border-radius:30px;padding:5px 11px;font-size:12px}
+.hero{background:linear-gradient(120deg,#19263a,#101827 70%);border:1px solid var(--line);border-radius:22px;padding:28px;position:relative;overflow:hidden}.hero:after{content:'1690';position:absolute;right:20px;bottom:-38px;font-size:130px;font-weight:900;color:#ffffff08;pointer-events:none}.eyebrow{color:var(--gold);font-size:11px;letter-spacing:.2em;font-weight:700}.hero h1{font-size:clamp(27px,5vw,44px);line-height:1.08;margin:10px 0}.hero p{color:var(--muted);max-width:560px;margin:0}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:18px 0}.stat,.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:17px}.stat span{display:block;color:var(--muted);font-size:12px}.stat b{font-size:25px}.layout{display:grid;grid-template-columns:1.15fr .85fr;gap:16px}.card h2{font-size:17px;margin:0 0 14px}.section-head{display:flex;justify-content:space-between;align-items:center;gap:10px}.tag{font-size:11px;color:var(--gold);border:1px solid #6e5836;border-radius:20px;padding:3px 8px}.field{margin:12px 0}.field label{display:block;color:#c5cede;font-size:12px;margin-bottom:6px}.field input,.field select{width:100%;border:1px solid #34445e;background:#0e1624;color:var(--text);border-radius:10px;padding:11px 12px;outline:none}.field input:focus,.field select:focus{border-color:var(--gold)}.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.btn{border:0;border-radius:10px;padding:11px 15px;font-weight:700;cursor:pointer}.primary{background:var(--gold);color:#151923}.secondary{background:#26354d;color:#e9eef7;border:1px solid #3a4b67}.danger{background:#48252c;color:#ffb7b7;border:1px solid #713b45}.btn:disabled{opacity:.45;cursor:not-allowed}.wide{width:100%}.muted{color:var(--muted);font-size:12px}.account{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:11px;background:#101928;border:1px solid var(--line);border-radius:11px;margin:8px 0}.account b{display:block}.account small{color:var(--muted)}.slots{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}.slot{padding:10px 5px;border-radius:10px;border:1px solid #3b4a61;background:#101a29;color:var(--text);cursor:pointer}.slot small{display:block;color:var(--muted);font-size:10px}.slot.selected{border-color:var(--gold);background:#342b1d}.slot.taken{opacity:.35;cursor:not-allowed;text-decoration:line-through}.booking{padding:12px 0;border-bottom:1px solid var(--line)}.booking:last-child{border:0}.booking-top{display:flex;justify-content:space-between;gap:10px}.status{font-size:11px;border-radius:20px;padding:3px 8px;text-transform:capitalize}.pending{color:#f4d48e;background:#49391d}.approved{color:#8ce2bd;background:#153b2d}.rejected{color:#ffaaaa;background:#48252c}.tabs{display:flex;gap:8px;margin:18px 0;overflow:auto}.tab{background:transparent;color:var(--muted);border:1px solid var(--line);padding:9px 13px;border-radius:10px;white-space:nowrap;cursor:pointer}.tab.active{background:#26354d;color:var(--text);border-color:#526783}.hidden{display:none!important}.admin-note{border-left:3px solid var(--gold);padding:8px 11px;background:#1e2939;color:#c8d2e1;border-radius:0 8px 8px 0;font-size:12px;margin-top:12px}.footer{text-align:center;color:#68778d;font-size:11px;padding:24px}.toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#e8d4a7;color:#17202e;padding:10px 16px;border-radius:10px;box-shadow:0 8px 30px #0008;display:none;z-index:9;max-width:90%;text-align:center}.empty{color:var(--muted);font-size:13px;padding:14px 0}.auth-card{margin:0 0 16px}.auth-actions{display:flex;gap:8px;flex-wrap:wrap}.auth-actions .field{flex:1;min-width:180px}
+@media(max-width:760px){.shell{padding:14px}.layout{grid-template-columns:1fr}.hero{padding:22px}.stats{gap:8px}.stat{padding:12px}.stat b{font-size:21px}.slots{grid-template-columns:repeat(2,1fr)}.row{grid-template-columns:1fr}}
 </style>
 </head>
 <body><main class="shell">
-<header class="top"><div class="brand"><div class="crest">♛</div><div><strong>KINGDOM 1690</strong><small>BUFF CENTER</small></div></div><span class="pill">● DEMO PORTAL</span></header>
+<header class="top"><div class="brand"><div class="crest">♛</div><div><strong>KINGDOM 1690</strong><small>BUFF CENTER</small></div></div><span class="pill" id="portalState">● CONNECTING</span></header>
 <section class="hero"><div class="eyebrow">THE KINGDOM RESERVATION HUB</div><h1>Your Kingdom.<br><span style="color:var(--gold)">Your Power.</span></h1><p>Manage your game accounts and request Master Buff reservations from one clear, mobile-friendly place.</p></section>
-<div class="stats"><div class="stat"><span>Available slots</span><b id="availableCount">5</b></div><div class="stat"><span>Pending requests</span><b id="pendingCount">0</b></div><div class="stat"><span>My accounts</span><b id="accountCount">1</b></div></div>
-<nav class="tabs"><button class="tab active" data-tab="player">Player portal</button><button class="tab" data-tab="admin">Admin review</button></nav>
+<section class="card auth-card" id="authPanel"><div class="section-head"><h2>Player access</h2><span class="tag">PUBLIC REGISTRATION</span></div>
+<p class="muted">Create an account with your email, or sign in if you already registered. Email confirmation may be required.</p>
+<div class="auth-actions"><div class="field"><label>Email address</label><input id="email" type="email" autocomplete="email" placeholder="you@example.com"></div><div class="field"><label>Password</label><input id="password" type="password" autocomplete="current-password" placeholder="At least 6 characters"></div></div>
+<div class="auth-actions"><button class="btn primary" id="signIn">SIGN IN</button><button class="btn secondary" id="signUp">CREATE ACCOUNT</button></div><p class="muted" id="authMessage" aria-live="polite"></p></section>
+<div id="appArea" class="hidden">
+<div class="section-head" style="margin:12px 0"><span class="muted" id="signedInAs"></span><button class="btn secondary" id="signOut">SIGN OUT</button></div>
+<div class="stats"><div class="stat"><span>Available slots for selected buff</span><b id="availableCount">48</b></div><div class="stat"><span>My pending requests</span><b id="pendingCount">0</b></div><div class="stat"><span>My accounts</span><b id="accountCount">0</b></div></div>
+<nav class="tabs"><button class="tab active" data-tab="player">Player portal</button><button class="tab hidden" id="adminTab" data-tab="admin">Admin review</button></nav>
 <section id="playerPanel" class="layout">
 <div class="card"><div class="section-head"><h2>Request a buff reservation</h2><span class="tag">PLAYER</span></div>
-<div class="row"><div class="field"><label>Player display name</label><input id="playerName" placeholder="Your in-game name"></div><div class="field"><label>Alliance</label><input id="alliance" placeholder="Alliance name"></div></div>
+<div class="row"><div class="field"><label>Player display name</label><input id="playerName" placeholder="Your in-game name" maxlength="60"></div><div class="field"><label>Alliance</label><input id="alliance" placeholder="Alliance name" maxlength="40"></div></div>
 <div class="field"><label>Game account</label><select id="accountSelect"></select></div>
-<div class="row"><div class="field"><label>Buff type</label><select id="buff"><option>Master Construction</option><option>Master Research</option><option>Master Training</option><option>Other Kingdom Buff</option></select></div><div class="field"><label>Reservation date</label><input id="date" type="date" value="2026-12-27"></div></div>
-<div class="field"><label>Choose UTC time slot</label><div class="slots" id="slots"></div><p class="muted">All times are UTC. The kingdom admin confirms or declines each request.</p></div>
+<div class="row"><div class="field"><label>Buff type</label><select id="buff"><option>Master Construction</option><option>Master Research</option><option>Master Training</option><option>Other Kingdom Buff</option></select></div><div class="field"><label>Reservation date</label><input id="date" type="date"></div></div>
+<div class="field"><label>Choose UTC time slot</label><div class="slots" id="slots"></div><p class="muted">All times are UTC. Different buff types can be requested at the same time. Each request requires administrator approval.</p></div>
 <button class="btn primary wide" id="reserveBtn" disabled>SUBMIT RESERVATION REQUEST</button><div class="admin-note">First-come-first-served: requests are ordered by server receipt time. A request is not confirmed until an administrator approves it.</div></div>
-<div class="card"><div class="section-head"><h2>My game accounts</h2><span class="tag">MULTI-ACCOUNT</span></div><div id="accounts"></div><div class="row"><div class="field"><label>Game ID</label><input id="newId" placeholder="Game ID"></div><div class="field"><label>IGN</label><input id="newIgn" placeholder="In-game name"></div></div><div class="row"><div class="field"><label>Account type</label><select id="newType"><option>Main</option><option>Alt</option></select></div><div class="field"><label>Main account IGN (Alt only)</label><input id="ownerIgn" placeholder="Main account IGN"></div></div><button class="btn secondary wide" id="addAccount">+ ADD GAME ACCOUNT</button><p class="muted">Never enter your Kingshot password. This demo stores data only in this browser.</p></div>
+<div class="card"><div class="section-head"><h2>My game accounts</h2><span class="tag">MULTI-ACCOUNT</span></div><div id="accounts" class="empty">Loading accounts…</div>
+<div class="row"><div class="field"><label>Game ID</label><input id="newId" placeholder="Game ID" maxlength="40"></div><div class="field"><label>IGN</label><input id="newIgn" placeholder="In-game name" maxlength="60"></div></div>
+<div class="row"><div class="field"><label>Account type</label><select id="newType"><option>Main</option><option>Alt</option></select></div><div class="field" id="mainLinkField"><label>Main account</label><select id="mainAccountSelect"><option value="">Choose Main account</option></select></div></div>
+<button class="btn secondary wide" id="addAccount">+ ADD GAME ACCOUNT</button><p class="muted">Each player can have one Main account and multiple Alt accounts. Never enter your Kingshot password.</p></div>
 </section>
-<section id="adminPanel" class="card hidden"><div class="section-head"><h2>Reservation approvals</h2><span class="tag">ADMIN DEMO</span></div><p class="muted">Demo only: this screen has no real administrator authentication. Do not publish it as-is.</p><div id="adminBookings"></div></section>
+<section id="adminPanel" class="card hidden"><div class="section-head"><h2>Reservation approvals</h2><span class="tag">ADMIN</span></div><div id="adminBookings" class="empty">Loading requests…</div></section>
 <section class="card" style="margin-top:16px"><div class="section-head"><h2>My reservation requests</h2><span class="tag">HISTORY</span></div><div id="myBookings" class="empty">No reservation requests yet.</div></section>
+</div>
 <div class="footer">KINGDOM 1690 · BUFF CENTER · UNOFFICIAL COMMUNITY TOOL</div></main><div class="toast" id="toast"></div>
 <script>
-const $=id=>document.getElementById(id);let accounts=[{id:'16900001',ign:'My Main',type:'Main',owner:''}];let bookings=[];let selected='';const times=Array.from({length:48},(_,i)=>`${String(Math.floor(i/2)).padStart(2,'0')}:${i%2===0?'00':'30'}`);
-function toast(t){$('toast').textContent=t;$('toast').style.display='block';setTimeout(()=>$('toast').style.display='none',2300)}
-function renderAccounts(){ $('accounts').innerHTML=accounts.map((a,i)=>`<div class="account"><div><b>${esc(a.ign)} <span class="tag">${a.type}</span></b><small>ID ${esc(a.id)}${a.owner?' · Main: '+esc(a.owner):''}</small></div>${i?`<button class="btn danger" data-remove="${i}" style="padding:6px 9px">Remove</button>`:''}</div>`).join('');$('accountSelect').innerHTML=accounts.map((a,i)=>`<option value="${i}">${esc(a.ign)} (${a.type}) · ${esc(a.id)}</option>`).join('');$('accountCount').textContent=accounts.length;document.querySelectorAll('[data-remove]').forEach(b=>b.onclick=()=>{accounts.splice(+b.dataset.remove,1);renderAccounts()})}
-function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
-function taken(t){return bookings.some(b=>b.date===$('date').value&&b.time===t&&b.status!=='Rejected')}
-function renderSlots(){ $('slots').innerHTML=times.map(t=>`<button class="slot ${selected===t?'selected':''} ${taken(t)?'taken':''}" data-time="${t}" ${taken(t)?'disabled':''}>${t}<small>${taken(t)?'Requested / reserved':'Available · UTC'}</small></button>`).join('');document.querySelectorAll('[data-time]').forEach(b=>b.onclick=()=>{selected=b.dataset.time;renderSlots();$('reserveBtn').disabled=false})}
-function renderBookings(){const mine=$('myBookings');mine.className=bookings.length?'':'empty';mine.innerHTML=bookings.length?bookings.map(b=>`<div class="booking"><div class="booking-top"><b>${esc(b.buff)} · ${esc(b.account)}</b><span class="status ${b.status.toLowerCase()}">${b.status}</span></div><div class="muted">${b.date} · ${b.time} UTC · Request #${b.id}</div></div>`).join(''):'No reservation requests yet.';$('adminBookings').innerHTML=bookings.length?bookings.map(b=>`<div class="booking"><div class="booking-top"><b>${esc(b.player)} · ${esc(b.account)}</b><span class="status ${b.status.toLowerCase()}">${b.status}</span></div><div class="muted">${esc(b.buff)} · ${b.date} · ${b.time} UTC · received ${b.created}</div>${b.status==='Pending'?`<div style="display:flex;gap:8px;margin-top:9px"><button class="btn primary" data-approve="${b.id}">Approve</button><button class="btn danger" data-reject="${b.id}">Decline</button></div>`:''}</div>`).join(''):'<div class="empty">No requests submitted.</div>';document.querySelectorAll('[data-approve]').forEach(x=>x.onclick=()=>changeStatus(x.dataset.approve,'Confirmed'));document.querySelectorAll('[data-reject]').forEach(x=>x.onclick=()=>changeStatus(x.dataset.reject,'Rejected'));$('pendingCount').textContent=bookings.filter(b=>b.status==='Pending').length;$('availableCount').textContent=times.length-bookings.filter(b=>b.date===$('date').value&&b.status!=='Rejected').length;renderSlots()}
-function changeStatus(id,status){let b=bookings.find(x=>x.id===id);if(b)b.status=status;renderBookings();toast('Request '+status.toLowerCase()+'.')}
-$('addAccount').onclick=()=>{let id=$('newId').value.trim(),ign=$('newIgn').value.trim(),type=$('newType').value,owner=$('ownerIgn').value.trim();if(!id||!ign)return toast('Enter Game ID and IGN.');if(type==='Alt'&&!owner)return toast('Enter the Main account IGN for this Alt.');if(accounts.some(a=>a.id===id))return toast('This Game ID is already added.');accounts.push({id,ign,type,owner});$('newId').value=$('newIgn').value=$('ownerIgn').value='';renderAccounts();toast('Game account added.')};
-$('reserveBtn').onclick=()=>{let player=$('playerName').value.trim(),alliance=$('alliance').value.trim(),a=accounts[+$('accountSelect').value],date=$('date').value;if(!player||!alliance||!a||!date||!selected)return toast('Complete all reservation fields.');if(taken(selected))return toast('That slot has just been requested. Choose another.');bookings.push({id:String(Date.now()),player,alliance,account:a.ign,buff:$('buff').value,date,time:selected,status:'Pending',created:new Date().toLocaleTimeString()});selected='';$('reserveBtn').disabled=true;renderBookings();toast('Request submitted for admin review.')};$('date').onchange=()=>{selected='';$('reserveBtn').disabled=true;renderSlots();renderBookings()};document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));b.classList.add('active');$('playerPanel').classList.toggle('hidden',b.dataset.tab!=='player');$('adminPanel').classList.toggle('hidden',b.dataset.tab!=='admin')});renderAccounts();renderBookings();
+const SUPABASE_URL='https://vrmtyzykhjjowyjchjeo.supabase.co';
+const SUPABASE_ANON_KEY='sb_publishable_iXZmZ65r2a7eNJnGhVjJZw_YCL45ogT';
+const client=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);
+const $=id=>document.getElementById(id);
+const times=Array.from({length:48},(_,i)=>`${String(Math.floor(i/2)).padStart(2,'0')}:${i%2===0?'00':'30'}`);
+let currentUser=null,isAdmin=false,accounts=[],bookings=[],activeSlots=[],selected='';
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function toast(t){$('toast').textContent=t;$('toast').style.display='block';setTimeout(()=>$('toast').style.display='none',2600)}
+function todayUTC(){return new Date().toISOString().slice(0,10)}
+function statusLabel(s){return s==='approved'?'Approved':s==='rejected'?'Rejected':'Pending'}
+function statusClass(s){return s==='approved'?'approved':s==='rejected'?'rejected':'pending'}
+function setAuthMessage(t){$('authMessage').textContent=t}
+function showSignedOut(){currentUser=null;isAdmin=false;$('appArea').classList.add('hidden');$('authPanel').classList.remove('hidden');$('portalState').textContent='● PUBLIC PORTAL'}
+function showSignedIn(){ $('authPanel').classList.add('hidden');$('appArea').classList.remove('hidden');$('portalState').textContent=isAdmin?'● ADMIN ACCESS':'● PLAYER ACCESS';$('signedInAs').textContent='Signed in: '+currentUser.email;$('adminTab').classList.toggle('hidden',!isAdmin); }
+async function refreshAll(){
+  const [accRes,bookRes,slotRes,adminRes]=await Promise.all([
+    client.from('game_accounts').select('id,game_id,ign,account_type,main_account_id').order('id'),
+    client.from('reservations').select('id,player_name,alliance,buff_type,slot_date,slot_time,status,created_at,game_account_id,game_accounts(game_id,ign,account_type)').order('created_at',{ascending:false}),
+    client.rpc('get_active_slots'),
+    client.from('admins').select('user_id').eq('user_id',currentUser.id).maybeSingle()
+  ]);
+  if(accRes.error) throw accRes.error;
+  if(bookRes.error) throw bookRes.error;
+  if(slotRes.error) throw slotRes.error;
+  accounts=accRes.data||[];bookings=bookRes.data||[];activeSlots=slotRes.data||[];isAdmin=!!adminRes.data;
+  showSignedIn();renderAccounts();renderBookings();renderSlots();
+  if(isAdmin) await loadAdminBookings();
+}
+function renderAccounts(){
+  $('accounts').className=accounts.length?'':'empty';
+  $('accounts').innerHTML=accounts.length?accounts.map(a=>`<div class="account"><div><b>${esc(a.ign)} <span class="tag">${esc(a.account_type)}</span></b><small>ID ${esc(a.game_id)}</small></div><button class="btn danger" data-remove="${a.id}" style="padding:6px 9px">Remove</button></div>`).join(''):'No game accounts added yet.';
+  $('accountSelect').innerHTML=accounts.map(a=>`<option value="${a.id}">${esc(a.ign)} (${a.account_type}) · ${esc(a.game_id)}</option>`).join('')||'<option value="">Add a game account first</option>';
+  const mains=accounts.filter(a=>a.account_type==='Main');
+  $('mainAccountSelect').innerHTML='<option value="">Choose Main account</option>'+mains.map(a=>`<option value="${a.id}">${esc(a.ign)} · ${esc(a.game_id)}</option>`).join('');
+  $('accountCount').textContent=accounts.length;
+  document.querySelectorAll('[data-remove]').forEach(b=>b.onclick=()=>removeAccount(b.dataset.remove));
+  $('mainLinkField').classList.toggle('hidden',$('newType').value!=='Alt');
+}
+async function removeAccount(id){
+  const a=accounts.find(x=>String(x.id)===String(id));if(!a)return;
+  if(!confirm(`Remove ${a.ign}? If it has reservation records, the database may prevent deletion.`))return;
+  const {error}=await client.from('game_accounts').delete().eq('id',id);
+  if(error){toast(error.code==='23503'?'This account has reservations and cannot be removed.':error.message);return}
+  toast('Account removed.');await refreshAll();
+}
+function slotIsTaken(t){const buff=$('buff').value,date=$('date').value;return activeSlots.some(s=>s.buff_type===buff&&s.slot_date===date&&String(s.slot_time).slice(0,5)===t)}
+function renderSlots(){
+  $('slots').innerHTML=times.map(t=>{const taken=slotIsTaken(t);return `<button class="slot ${selected===t?'selected':''} ${taken?'taken':''}" data-time="${t}" ${taken?'disabled':''}>${t}<small>${taken?'Requested / reserved':'Available · UTC'}</small></button>`}).join('');
+  document.querySelectorAll('[data-time]').forEach(b=>b.onclick=()=>{selected=b.dataset.time;renderSlots();$('reserveBtn').disabled=false});
+  $('availableCount').textContent=times.length-activeSlots.filter(s=>s.buff_type===$('buff').value&&s.slot_date===$('date').value).length;
+  $('reserveBtn').disabled=!selected||slotIsTaken(selected)||!accounts.length;
+}
+function renderBookings(){
+  $('myBookings').className=bookings.length?'':'empty';
+  $('myBookings').innerHTML=bookings.length?bookings.map(b=>`<div class="booking"><div class="booking-top"><b>${esc(b.buff_type)} · ${esc(b.game_accounts?.ign||'Game account')}</b><span class="status ${statusClass(b.status)}">${statusLabel(b.status)}</span></div><div class="muted">${esc(b.slot_date)} · ${String(b.slot_time).slice(0,5)} UTC · ${esc(b.player_name||'')}</div></div>`).join(''):'No reservation requests yet.';
+  $('pendingCount').textContent=bookings.filter(b=>b.status==='pending').length;
+}
+async function loadAdminBookings(){
+  const {data,error}=await client.from('reservations').select('id,player_name,alliance,buff_type,slot_date,slot_time,status,created_at,game_accounts(game_id,ign,account_type)').order('created_at',{ascending:true});
+  if(error){$('adminBookings').textContent=error.message;return}
+  $('adminBookings').className=data.length?'':'empty';
+  $('adminBookings').innerHTML=data.length?data.map(b=>`<div class="booking"><div class="booking-top"><b>${esc(b.player_name)} · ${esc(b.game_accounts?.ign||'Account')}</b><span class="status ${statusClass(b.status)}">${statusLabel(b.status)}</span></div><div class="muted">${esc(b.alliance)} · ${esc(b.buff_type)} · ${esc(b.slot_date)} · ${String(b.slot_time).slice(0,5)} UTC · Game ID ${esc(b.game_accounts?.game_id||'')}</div>${b.status==='pending'?`<div style="display:flex;gap:8px;margin-top:9px"><button class="btn primary" data-approve="${b.id}">Approve</button><button class="btn danger" data-reject="${b.id}">Decline</button></div>`:''}</div>`).join(''):'No requests submitted.';
+  document.querySelectorAll('[data-approve]').forEach(b=>b.onclick=()=>changeStatus(b.dataset.approve,'approved'));
+  document.querySelectorAll('[data-reject]').forEach(b=>b.onclick=()=>changeStatus(b.dataset.reject,'rejected'));
+}
+async function changeStatus(id,status){
+  const {error}=await client.from('reservations').update({status}).eq('id',id);
+  if(error){toast(error.message);return}
+  toast('Request '+statusLabel(status).toLowerCase()+'.');await refreshAll();
+}
+$('signUp').onclick=async()=>{
+  const email=$('email').value.trim(),password=$('password').value;
+  if(!email||password.length<6)return setAuthMessage('Enter a valid email and a password of at least 6 characters.');
+  const {data,error}=await client.auth.signUp({email,password});
+  if(error)return setAuthMessage(error.message);
+  if(data.session){currentUser=data.user;try{await refreshAll()}catch(e){setAuthMessage(e.message)}}
+  else setAuthMessage('Registration received. Check your email and confirm your address before signing in.');
+};
+$('signIn').onclick=async()=>{
+  const {data,error}=await client.auth.signInWithPassword({email:$('email').value.trim(),password:$('password').value});
+  if(error)return setAuthMessage(error.message);
+  currentUser=data.user;try{await refreshAll()}catch(e){setAuthMessage('Could not load portal data: '+e.message)}
+};
+$('signOut').onclick=async()=>{await client.auth.signOut();showSignedOut();setAuthMessage('You have signed out.')};
+$('addAccount').onclick=async()=>{
+  const game_id=$('newId').value.trim(),ign=$('newIgn').value.trim(),account_type=$('newType').value,main_account_id=$('mainAccountSelect').value||null;
+  if(!game_id||!ign)return toast('Enter Game ID and IGN.');
+  if(account_type==='Alt'&&!main_account_id)return toast('Choose the Main account for this Alt.');
+  if(account_type==='Main'&&accounts.some(a=>a.account_type==='Main'))return toast('Only one Main account is allowed.');
+  const {error}=await client.from('game_accounts').insert({user_id:currentUser.id,game_id,ign,account_type,main_account_id:account_type==='Alt'?Number(main_account_id):null});
+  if(error){toast(error.code==='23505'?'This Game ID or Main account already exists.':error.message);return}
+  $('newId').value=$('newIgn').value='';toast('Game account added.');await refreshAll();
+};
+$('newType').onchange=()=>renderAccounts();
+$('buff').onchange=()=>{selected='';renderSlots()};
+$('date').onchange=()=>{selected='';renderSlots()};
+$('reserveBtn').onclick=async()=>{
+  const player_name=$('playerName').value.trim(),alliance=$('alliance').value.trim(),game_account_id=Number($('accountSelect').value),slot_date=$('date').value,buff_type=$('buff').value,slot_time=selected;
+  if(!player_name||!alliance||!game_account_id||!slot_date||!slot_time)return toast('Complete all reservation fields.');
+  const {error}=await client.from('reservations').insert({user_id:currentUser.id,game_account_id,player_name,alliance,buff_type,slot_date,slot_time,status:'pending'});
+  if(error){toast(error.code==='23505'?'That buff slot has just been requested. Choose another.':error.message);await refreshAll();return}
+  selected='';toast('Request submitted for admin review.');await refreshAll();
+};
+document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));b.classList.add('active');$('playerPanel').classList.toggle('hidden',b.dataset.tab!=='player');$('adminPanel').classList.toggle('hidden',b.dataset.tab!=='admin')});
+$('date').value=todayUTC();
+client.auth.getSession().then(async({data})=>{if(data.session){currentUser=data.session.user;try{await refreshAll()}catch(e){showSignedOut();setAuthMessage('Portal setup error: '+e.message)}}else showSignedOut()});
+client.auth.onAuthStateChange(async(event,session)=>{if(event==='SIGNED_OUT'||!session){showSignedOut();return}if(event==='SIGNED_IN'&&session.user){currentUser=session.user;try{await refreshAll()}catch(e){setAuthMessage(e.message)}}});
 </script></body></html>
