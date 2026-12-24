@@ -176,6 +176,17 @@ button:focus-visible,input:focus-visible,select:focus-visible{
 }
 /* ===== END VISUAL POLISH ===== */
 
+
+/* ===== SUPPORT / DONATION SECTION ===== */
+.support-card{margin:18px 0 12px;border:1px solid rgba(214,173,85,.38);background:linear-gradient(145deg,rgba(214,173,85,.09),rgba(15,25,43,.96) 55%);text-align:center}
+.support-card .support-heart{font-size:25px;color:var(--gold);margin-bottom:6px}
+.support-card h2{margin:0 0 8px}
+.support-card .support-copy{max-width:620px;margin:0 auto 14px;color:var(--muted);line-height:1.65}
+.support-network{display:inline-flex;align-items:center;gap:7px;border:1px solid rgba(214,173,85,.35);border-radius:999px;padding:6px 12px;color:var(--gold);font-size:12px;font-weight:800;letter-spacing:.04em;margin-bottom:13px}
+.support-address{max-width:620px;margin:0 auto 10px;padding:12px;border:1px solid var(--line);border-radius:12px;background:rgba(0,0,0,.18);overflow-wrap:anywhere;font:600 12px/1.7 ui-monospace,SFMono-Regular,Consolas,monospace;color:var(--text)}
+.support-note{font-size:11px;color:var(--muted);line-height:1.6;margin:10px auto 0;max-width:620px}
+#copyDonationBtn{min-width:190px}
+
 </style>
 </head>
 <body><main class="shell">
@@ -224,6 +235,18 @@ button:focus-visible,input:focus-visible,select:focus-visible{
 <section id="adminPanel" class="card hidden"><div class="section-head"><h2>Reservation approvals</h2><span class="tag">ADMIN</span></div><div id="smartAdminCenter"></div><div id="adminBookings" class="empty">Loading requests…</div></section><section id="playersPanel" class="card hidden"><div class="section-head"><h2>Smart Player Management</h2><span class="tag">ADMIN ONLY</span></div><p class="muted">Search once to see each player with their Main and Alt accounts, preparation status and appointment activity.</p><input id="playerSearch" class="search-field" placeholder="Search player IGN, Game ID or player name"><div id="adminPlayers" class="empty">Loading players…</div></section>
 <section class="card" style="margin-top:16px"><div class="section-head"><h2>My reservation requests</h2><span class="tag">HISTORY</span></div><div id="myBookings" class="empty">No reservation requests yet.</div></section>
 </div>
+
+<section class="card support-card" id="supportKingdom" aria-labelledby="supportTitle">
+  <div class="support-heart" aria-hidden="true">♥</div>
+  <h2 id="supportTitle">Support KINGDOM 1690</h2>
+  <p class="support-copy">Enjoying the Buff Center? If you would like to support its development and future improvements, you can make a completely voluntary donation.</p>
+  <div class="support-network">USDC / USDT &nbsp;·&nbsp; SOLANA NETWORK</div>
+  <div class="support-address" id="donationAddress">6gZkdxsfjVSE2vcALJt2AZVa2tq3WeoKqe9PA1SyzQpa</div>
+  <button class="btn primary" id="copyDonationBtn" type="button" onclick="copyKingdomDonationAddress()">COPY DONATION ADDRESS</button>
+  <p class="support-note">USDC and USDT deposits are accepted on Solana. USDT received is automatically converted to USDC by Moneco with a 0.25% conversion fee. Donations are optional and do not provide any in-game advantage.</p>
+  <p class="support-note" id="donationCopyStatus" aria-live="polite"></p>
+</section>
+
 <div class="footer">KINGDOM 1690 · BUFF CENTER · UNOFFICIAL COMMUNITY TOOL</div></main><div class="toast" id="toast"></div>
 <script>
 const SUPABASE_URL='https://vrmtyzykhjjowyjchjeo.supabase.co';
@@ -390,4 +413,29 @@ function activateTab(name){const btn=document.querySelector(`[data-tab="${name}"
 setLevelOptions();resetKvkForm();
 client.auth.getSession().then(async({data})=>{if(data.session){currentUser=data.session.user;try{await refreshAll()}catch(e){showSignedOut();setAuthMessage('Portal setup error: '+e.message)}}else showSignedOut()});
 client.auth.onAuthStateChange(async(event,session)=>{if(event==='SIGNED_OUT'||!session){showSignedOut();return}if(event==='SIGNED_IN'&&session.user){currentUser=session.user;try{await refreshAll()}catch(e){setAuthMessage(e.message)}}});
+
+async function copyKingdomDonationAddress(){
+  const address='6gZkdxsfjVSE2vcALJt2AZVa2tq3WeoKqe9PA1SyzQpa';
+  const status=$('donationCopyStatus');
+  try{
+    if(navigator.clipboard&&window.isSecureContext){
+      await navigator.clipboard.writeText(address);
+    }else{
+      const field=document.createElement('textarea');
+      field.value=address;
+      field.setAttribute('readonly','');
+      field.style.position='fixed';
+      field.style.opacity='0';
+      document.body.appendChild(field);
+      field.select();
+      const copied=document.execCommand('copy');
+      field.remove();
+      if(!copied) throw new Error('Copy unavailable');
+    }
+    status.textContent='Donation address copied.';
+  }catch(error){
+    status.textContent='Copy was unavailable. Please select and copy the address above.';
+  }
+}
+
 </script></body></html>
