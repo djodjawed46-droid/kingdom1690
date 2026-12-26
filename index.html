@@ -269,7 +269,20 @@ function statusLabel(s){return s==='approved'?'Approved':s==='entered_in_game'?'
 function statusClass(s){return s==='approved'?'approved':s==='entered_in_game'?'approved':s==='rejected'?'rejected':s==='cancelled'?'cancelled':'pending'}
 function setAuthMessage(t){$('authMessage').textContent=t}
 function showRecoveryCode(code){if(!code)return;$('recoveryCodeValue').textContent=code;$('recoveryCodePanel').classList.remove('hidden');$('recoveryCodePanel').scrollIntoView({behavior:'smooth',block:'center'});}
-async function usernameAuth(payload,accessToken=null){const options={body:payload};if(accessToken)options.headers={Authorization:`Bearer ${accessToken}`};const {data,error}=await client.functions.invoke('username-auth',options);if(error)throw new Error(error.message||'Authentication request failed.');if(data?.error)throw new Error(data.error);return data;}
+async function usernameAuth(payload,accessToken=null){
+  const headers={'Content-Type':'application/json','apikey':SUPABASE_ANON_KEY};
+  // Public register/login/recovery calls deliberately omit Authorization: the Edge Function
+  // has its own authentication logic and Verify JWT is disabled. Only account migration
+  // sends the existing user's access token.
+  if(accessToken)headers.Authorization=`Bearer ${accessToken}`;
+  let response;
+  try{response=await fetch(`${SUPABASE_URL}/functions/v1/username-auth`,{method:'POST',headers,body:JSON.stringify(payload)});}
+  catch(e){throw new Error('Could not reach the authentication server. Check your connection and try again.');}
+  const raw=await response.text();let data={};try{data=raw?JSON.parse(raw):{};}catch{data={error:raw||'The authentication server returned an unreadable response.'};}
+  if(!response.ok)throw new Error(data.error||data.message||`Authentication request failed (HTTP ${response.status}).`);
+  if(data?.error)throw new Error(data.error);
+  return data;
+}
 function validUsernameInput(v){return /^[a-z0-9][a-z0-9._-]{1,18}[a-z0-9]$/i.test(v)&&v.length>=3&&v.length<=20;}
 function showSignedOut(){currentUser=null;isAdmin=false;$('appArea').classList.add('hidden');$('authPanel').classList.remove('hidden');$('portalState').textContent='● PUBLIC PORTAL'}
 function showSignedIn(){ $('authPanel').classList.add('hidden');$('appArea').classList.remove('hidden');$('portalState').textContent=isAdmin?'● ADMIN ACCESS':'● PLAYER ACCESS';$('signedInAs').textContent='Signed in: '+(currentUser.user_metadata?.username||'Player');$('adminTab').classList.toggle('hidden',!isAdmin);$('playersTab').classList.toggle('hidden',!isAdmin);$('kvkAdminTab').classList.toggle('hidden',!isAdmin);$('logicTab').classList.toggle('hidden',!isAdmin); }
