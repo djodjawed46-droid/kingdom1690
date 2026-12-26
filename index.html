@@ -192,10 +192,15 @@ button:focus-visible,input:focus-visible,select:focus-visible{
 <body><main class="shell">
 <header class="top"><div class="brand"><div class="crest">♛</div><div><strong>KINGDOM 1690</strong><small>BUFF CENTER</small></div></div><span class="pill" id="portalState">● CONNECTING</span></header>
 <section class="hero"><div class="eyebrow">THE KINGDOM RESERVATION HUB</div><h1>Your Kingdom.<br><span style="color:var(--gold)">Your Power.</span></h1><p>Manage your game accounts and request Master Buff reservations from one clear, mobile-friendly place.</p></section>
-<section class="card auth-card" id="authPanel"><div class="section-head"><h2>Player access</h2><span class="tag">PUBLIC REGISTRATION</span></div>
-<p class="muted">Create an account with your email, or sign in if you already registered. Email confirmation may be required.</p>
-<div class="auth-actions"><div class="field"><label>Email address</label><input id="email" type="email" autocomplete="email" placeholder="you@example.com"></div><div class="field"><label>Password</label><input id="password" type="password" autocomplete="current-password" placeholder="At least 6 characters"></div></div>
-<div class="auth-actions"><button class="btn primary" id="signIn">SIGN IN</button><button class="btn secondary" id="signUp">CREATE ACCOUNT</button></div><p class="muted" id="authMessage" aria-live="polite"></p></section>
+<section class="card auth-card" id="authPanel"><div class="section-head"><h2>Player access</h2><span class="tag">USERNAME LOGIN</span></div>
+<p class="muted">Sign in or create an account with a unique username and password. Email is optional and is not used to log in.</p>
+<div class="auth-actions"><div class="field"><label>Username</label><input id="username" autocomplete="username" maxlength="20" placeholder="Choose a username"></div><div class="field"><label>Password</label><input id="password" type="password" autocomplete="current-password" placeholder="At least 8 characters"></div></div>
+<div class="field"><label>Email address (optional)</label><input id="contactEmail" type="email" autocomplete="email" placeholder="you@example.com (optional)"></div>
+<div class="auth-actions"><button class="btn primary" id="signIn">SIGN IN</button><button class="btn secondary" id="signUp">CREATE ACCOUNT</button></div>
+<details style="margin-top:14px"><summary class="muted" style="cursor:pointer">I already have an account (move it to username login)</summary><p class="muted">Use your old email and password once to link your existing account. Your game accounts, bookings and admin access will remain attached.</p><div class="field"><label>Existing email</label><input id="oldEmail" type="email" autocomplete="email" placeholder="Your current account email"></div><div class="field"><label>Existing password</label><input id="oldPassword" type="password" autocomplete="current-password" placeholder="Your current account password"></div><div class="field"><label>New username</label><input id="migrationUsername" maxlength="20" autocomplete="username" placeholder="Choose a unique username"></div><div class="field"><label>Contact email (optional)</label><input id="migrationContactEmail" type="email" placeholder="Optional"></div><button class="btn secondary wide" id="migrateAccount" type="button">MOVE EXISTING ACCOUNT</button></details>
+<details style="margin-top:12px"><summary class="muted" style="cursor:pointer">Forgot password? Use recovery code</summary><div class="field"><label>Username</label><input id="recoveryUsername" maxlength="20" autocomplete="username" placeholder="Your username"></div><div class="field"><label>Recovery code</label><input id="recoveryCode" autocomplete="off" placeholder="48-character recovery code"></div><div class="field"><label>New password</label><input id="newPassword" type="password" autocomplete="new-password" placeholder="At least 8 characters"></div><button class="btn secondary wide" id="recoverAccount" type="button">RESET PASSWORD</button></details>
+<p class="muted" id="authMessage" aria-live="polite"></p></section>
+<div id="recoveryCodePanel" class="card hidden" style="margin:0 0 16px;border-color:#8b7045;overflow-wrap:anywhere"><b>Save your recovery code now</b><p class="muted">This code is shown only once. Keep it somewhere private. It is needed if you lose your password.</p><div id="recoveryCodeValue" style="font:700 13px ui-monospace,monospace;letter-spacing:.06em;overflow-wrap:anywhere"></div><button class="btn secondary" id="copyRecoveryCode" type="button" style="margin-top:8px">COPY RECOVERY CODE</button></div>
 <div id="appArea" class="hidden">
 <div class="section-head" style="margin:12px 0"><span class="muted" id="signedInAs"></span><button class="btn secondary" id="signOut">SIGN OUT</button></div>
 <div class="stats"><div class="stat"><span>Available slots for selected buff</span><b id="availableCount">48</b></div><div class="stat"><span>My pending requests</span><b id="pendingCount">0</b></div><div class="stat"><span>My accounts</span><b id="accountCount">0</b></div></div>
@@ -263,8 +268,11 @@ function todayUTC(){return new Date().toISOString().slice(0,10)}
 function statusLabel(s){return s==='approved'?'Approved':s==='entered_in_game'?'Entered in Game':s==='rejected'?'Rejected':s==='cancelled'?'Cancelled':'Pending'}
 function statusClass(s){return s==='approved'?'approved':s==='entered_in_game'?'approved':s==='rejected'?'rejected':s==='cancelled'?'cancelled':'pending'}
 function setAuthMessage(t){$('authMessage').textContent=t}
+function showRecoveryCode(code){if(!code)return;$('recoveryCodeValue').textContent=code;$('recoveryCodePanel').classList.remove('hidden');$('recoveryCodePanel').scrollIntoView({behavior:'smooth',block:'center'});}
+async function usernameAuth(payload){const {data,error}=await client.functions.invoke('username-auth',{body:payload});if(error)throw new Error(error.message||'Authentication request failed.');if(data?.error)throw new Error(data.error);return data;}
+function validUsernameInput(v){return /^[a-z0-9][a-z0-9._-]{1,18}[a-z0-9]$/i.test(v)&&v.length>=3&&v.length<=20;}
 function showSignedOut(){currentUser=null;isAdmin=false;$('appArea').classList.add('hidden');$('authPanel').classList.remove('hidden');$('portalState').textContent='● PUBLIC PORTAL'}
-function showSignedIn(){ $('authPanel').classList.add('hidden');$('appArea').classList.remove('hidden');$('portalState').textContent=isAdmin?'● ADMIN ACCESS':'● PLAYER ACCESS';$('signedInAs').textContent='Signed in: '+currentUser.email;$('adminTab').classList.toggle('hidden',!isAdmin);$('playersTab').classList.toggle('hidden',!isAdmin);$('kvkAdminTab').classList.toggle('hidden',!isAdmin);$('logicTab').classList.toggle('hidden',!isAdmin); }
+function showSignedIn(){ $('authPanel').classList.add('hidden');$('appArea').classList.remove('hidden');$('portalState').textContent=isAdmin?'● ADMIN ACCESS':'● PLAYER ACCESS';$('signedInAs').textContent='Signed in: '+(currentUser.user_metadata?.username||'Player');$('adminTab').classList.toggle('hidden',!isAdmin);$('playersTab').classList.toggle('hidden',!isAdmin);$('kvkAdminTab').classList.toggle('hidden',!isAdmin);$('logicTab').classList.toggle('hidden',!isAdmin); }
 function setLevelOptions(){document.querySelectorAll('.level-select').forEach(el=>{const old=el.value;el.innerHTML='<option value="">Select level</option>'+levelOptions.map(v=>`<option value="${v}">${v}</option>`).join('');if(levelOptions.includes(old))el.value=old;});}
 async function refreshAll(){
   const [accRes,bookRes,slotRes,adminRes,dateRes,logicRes]=await Promise.all([
@@ -386,18 +394,33 @@ $('kvkAccount').onchange=loadKvkForSelected;$('addKvkBuilding').onclick=()=>addK
 $('buff').onchange=()=>{selected='';renderSlots();$('eligibilityMessage').textContent='Eligibility is checked when you submit the request.'};$('date').onchange=()=>{selected='';renderSlots()};
 $('reserveBtn').onclick=async()=>{const player_name=$('playerName').value.trim(),alliance=$('alliance').value.trim(),game_account_id=Number($('accountSelect').value),slot_date=$('date').value,buff_type=$('buff').value,slot_time=selected;if(!player_name||!alliance||!game_account_id||!slot_date||!slot_time)return toast('Complete all reservation fields.');const {error}=await client.from('reservations').insert({user_id:currentUser.id,game_account_id,player_name,alliance,buff_type,slot_date,slot_time,status:'pending'});if(error){$('eligibilityMessage').textContent=error.message;toast(error.code==='23505'?'That buff slot has just been requested. Choose another.':error.message);await refreshAll();return}selected='';$('eligibilityMessage').textContent='Request submitted. Admin approval is required.';toast('Request submitted for admin review.');await refreshAll();};
 $('signUp').onclick=async()=>{
-  const email=$('email').value.trim(),password=$('password').value;
-  if(!email||password.length<6)return setAuthMessage('Enter a valid email and a password of at least 6 characters.');
-  const {data,error}=await client.auth.signUp({email,password});
-  if(error)return setAuthMessage(error.message);
-  if(data.session){currentUser=data.user;try{await refreshAll()}catch(e){setAuthMessage(e.message)}}
-  else setAuthMessage('Registration received. Check your email and confirm your address before signing in.');
+  const username=$('username').value.trim().toLowerCase(),password=$('password').value,contactEmail=$('contactEmail').value.trim();
+  if(!validUsernameInput(username))return setAuthMessage('Username must be 3–20 characters, start and end with a letter or number, and use only letters, numbers, dots, underscores or hyphens.');
+  if(password.length<8||password.length>128)return setAuthMessage('Password must be at least 8 characters.');
+  if(contactEmail&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(contactEmail))return setAuthMessage('Enter a valid optional email address or leave it empty.');
+  try{const result=await usernameAuth({action:'register',username,password,contactEmail});showRecoveryCode(result.recoveryCode);if(result.session){const {error}=await client.auth.setSession(result.session);if(error)throw error;currentUser=(await client.auth.getUser()).data.user;await refreshAll();setAuthMessage('Account created successfully. Save your recovery code above.');}else setAuthMessage('Account created. Sign in with your username and password. Save your recovery code above.');}
+  catch(e){setAuthMessage(e.message||'Could not create account.');}
 };
 $('signIn').onclick=async()=>{
-  const {data,error}=await client.auth.signInWithPassword({email:$('email').value.trim(),password:$('password').value});
-  if(error)return setAuthMessage(error.message);
-  currentUser=data.user;try{await refreshAll()}catch(e){setAuthMessage('Could not load portal data: '+e.message)}
+  const username=$('username').value.trim().toLowerCase(),password=$('password').value;
+  if(!validUsernameInput(username)||!password)return setAuthMessage('Enter your username and password.');
+  try{const result=await usernameAuth({action:'login',username,password});const {error}=await client.auth.setSession(result.session);if(error)throw error;currentUser=(await client.auth.getUser()).data.user;await refreshAll();setAuthMessage('Signed in successfully.');}
+  catch(e){setAuthMessage(e.message||'Incorrect username or password.');}
 };
+$('migrateAccount').onclick=async()=>{
+  const oldEmail=$('oldEmail').value.trim(),oldPassword=$('oldPassword').value,newUsername=$('migrationUsername').value.trim().toLowerCase(),contactEmail=$('migrationContactEmail').value.trim();
+  if(!oldEmail||!oldPassword||!validUsernameInput(newUsername))return setAuthMessage('Enter your existing email and password, and choose a valid new username.');
+  if(contactEmail&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(contactEmail))return setAuthMessage('Enter a valid optional contact email or leave it empty.');
+  try{const {error:signError}=await client.auth.signInWithPassword({email:oldEmail,password:oldPassword});if(signError)throw new Error('Could not sign in to the existing account. Check the old email and password.');const result=await usernameAuth({action:'migrate',username:newUsername,contactEmail});showRecoveryCode(result.recoveryCode);await client.auth.refreshSession();currentUser=(await client.auth.getUser()).data.user;await refreshAll();setAuthMessage('Existing account moved successfully. Your existing game data and admin access are preserved. Save the recovery code above.');}
+  catch(e){setAuthMessage(e.message||'Could not migrate this account.');}
+};
+$('recoverAccount').onclick=async()=>{
+  const username=$('recoveryUsername').value.trim().toLowerCase(),recoveryCode=$('recoveryCode').value.trim(),newPassword=$('newPassword').value;
+  if(!validUsernameInput(username)||!recoveryCode||newPassword.length<8)return setAuthMessage('Enter your username, recovery code and a new password of at least 8 characters.');
+  try{const result=await usernameAuth({action:'recover',username,recoveryCode,newPassword});if(result.recoveryCode)showRecoveryCode(result.recoveryCode);setAuthMessage(result.message||'Password reset. Sign in using your new password.');}
+  catch(e){setAuthMessage(e.message||'Password recovery failed.');}
+};
+$('copyRecoveryCode').onclick=async()=>{try{await navigator.clipboard.writeText($('recoveryCodeValue').textContent);toast('Recovery code copied. Keep it private.');}catch(e){setAuthMessage('Copy failed. Please select and copy the recovery code manually.');}};
 $('signOut').onclick=async()=>{await client.auth.signOut();showSignedOut();setAuthMessage('You have signed out.')};
 $('addAccount').onclick=async()=>{
   const game_id=$('newId').value.trim(),ign=$('newIgn').value.trim(),account_type=$('newType').value,main_account_id=$('mainAccountSelect').value||null;
