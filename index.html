@@ -532,8 +532,21 @@ async function loadDirectory(){
   client.from('kingdom_alliances').select('id,name,tag,description,is_active').order('name'),
   client.from('kingdom_player_directory').select('id,game_account_id,ign,account_type,alliance_id,power,is_active').order('ign')
  ]);
- if(allianceRes.error||entryRes.error){$('directoryContent').innerHTML=`<div class="empty">Directory could not load: ${esc((allianceRes.error||entryRes.error).message)}</div>`;return;}
- directoryAlliances=allianceRes.data||[];directoryEntries=entryRes.data||[];renderDirectory();
+ // Keep alliance visibility independent from player-directory availability.
+ // A failure reading player profiles must never hide valid alliance records.
+ if(allianceRes.error){
+  $('directoryContent').innerHTML=`<div class="empty">Alliances could not load: ${esc(allianceRes.error.message)}</div>`;
+  return;
+ }
+ directoryAlliances=allianceRes.data||[];
+ directoryEntries=entryRes.error?[]:(entryRes.data||[]);
+ renderDirectory();
+ if(entryRes.error){
+  const notice=document.createElement('div');
+  notice.className='empty';
+  notice.textContent='Alliance list loaded, but player profiles could not load: '+entryRes.error.message;
+  $('directoryContent').prepend(notice);
+ }
 }
 function renderDirectory(){
  if(!currentUser)return;
