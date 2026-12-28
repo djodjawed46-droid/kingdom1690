@@ -359,9 +359,13 @@ async function refreshAll(){
   if(dateRes.error) throw new Error('KvK dates are not ready. Run the supplied database upgrade first. '+dateRes.error.message);
   if(logicRes.error) throw new Error('Admin Logic is not ready. Run the supplied database upgrade first. '+logicRes.error.message);
   accounts=accRes.data||[];bookings=bookRes.data||[];allAccounts=[];allBookings=[];activeSlots=slotRes.data||[];isAdmin=!!adminRes.data;kvkDates=dateRes.data||[];logicRules=logicRes.data||[];
-  showSignedIn();renderAccounts();renderBookings();renderKvkAccountOptions();renderKvkDateOptions();renderSlots();setLevelOptions();await loadBuildingCatalog();await loadKvkForSelected();renderHomeDashboard();renderDirectory();
-  if(isAdmin){const {data:allAcc,error:allAccError}=await client.from('game_accounts').select('id,user_id,game_id,ign,account_type,main_account_id').order('id');if(allAccError)throw allAccError;allAccounts=allAcc||[];await loadAdminBookings();await loadKvkAnalytics();renderLogicRows();await renderBuildingCatalogManager();renderAdminDates();renderSmartAdminCenter();renderAdminPlayers();}
-  await loadDirectory();activateTab('home');
+  showSignedIn();
+  // Load the kingdom directory as soon as the authenticated user state is ready.
+  // It must not wait behind unrelated KvK/admin dashboard tasks that may fail independently.
+  await loadDirectory();
+  renderAccounts();renderBookings();renderKvkAccountOptions();renderKvkDateOptions();renderSlots();setLevelOptions();await loadBuildingCatalog();await loadKvkForSelected();renderHomeDashboard();
+  if(isAdmin){const {data:allAcc,error:allAccError}=await client.from('game_accounts').select('id,user_id,game_id,ign,account_type,main_account_id').order('id');if(allAccError)throw allAccError;allAccounts=allAcc||[];renderDirectory();await loadAdminBookings();await loadKvkAnalytics();renderLogicRows();await renderBuildingCatalogManager();renderAdminDates();renderSmartAdminCenter();renderAdminPlayers();}
+  activateTab('home');
 }
 
 function getMissingPreparationAccounts(){
